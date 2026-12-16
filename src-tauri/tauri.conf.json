@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Precise Gunplay",
+  "version": "../package.json",
+  "identifier": "com.nouss.precisegunplay",
+  "build": {
+    "frontendDist": [
+      "../renderer/index.html",
+      "../renderer/app.js",
+      "../renderer/styles.css",
+      "../renderer/logo-mark.png"
+    ]
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "NOUSSS",
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh",
+        "languages": [
+          "French"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI0MzEyRkY5QkY0QjcyRDMKUldUVGNrdS8rUzh4SkZUNWcydGlnUGp1V3NyV0k2Sk1hd0VQVVZ6MXJSVjdzUWtLYzZyYUtGK2UK",
+      "endpoints": [
+        "https://github.com/NOUSSS/precise-gunplay/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

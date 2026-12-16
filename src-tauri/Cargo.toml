@@ -1,0 +1,57 @@
+[package]
+name = "precise-gunplay"
+version = "1.22.0"
+description = "Compagnon VALORANT pour Windows : boutique, partie en direct, historique, groupe et amis."
+authors = ["NOUSSS"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.80"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+indexmap = "2"
+tokio = { version = "1", features = ["rt", "time", "sync", "macros", "process"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json"] }
+futures-util = "0.3"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+regex-lite = "0.1"
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+  "Wdk_System_SystemInformation",
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_System_WindowsProgramming",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[features]
+# Ressources de l'interface intégrées à l'exécutable (sans serveur de développement), même avec un simple
+# `cargo build`.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
