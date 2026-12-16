@@ -1,7 +1,9 @@
 name: Release
 
-# Publie une Release GitHub (installeur + portable + latest.yml pour les mises à jour auto)
-# à chaque tag de version poussé, ex : git tag v1.0.1 && git push origin v1.0.1
+# Publie une Release GitHub à chaque tag de version poussé, ex : git tag v1.23.0 && git push origin v1.23.0
+# Fichiers : installeur, version portable et manifestes de mise à jour, latest.json pour la version Tauri et
+# latest.yml pour les versions Electron (jusqu'à la 1.22), qui passent ainsi à la version Tauri.
+# Secret requis : TAURI_SIGNING_PRIVATE_KEY (clé qui signe les mises à jour, sans mot de passe).
 on:
   push:
     tags: ['v*']
@@ -18,7 +20,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
 
       - name: Vérifier que le tag correspond à la version
         shell: bash
@@ -28,12 +29,37 @@ jobs:
             echo "Le tag ${GITHUB_REF_NAME} ne correspond pas à package.json (v$VERSION)"; exit 1
           fi
 
-      - run: npm ci
-
       - name: Vérifier
         run: npm run check
 
-      - name: Compiler et publier
-        run: npx electron-builder --win --publish always
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Tester
+        working-directory: src-tauri
+        run: cargo test --release
+
+      - name: Compiler
+        working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@2.13.1 build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+
+      - name: Préparer les fichiers
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          B="src-tauri/target/release/bundle/nsis/Precise Gunplay_${V}_x64-setup.exe"
+          mkdir release
+          cp "$B" "release/Precise-Gunplay-Setup-${V}.exe"
+          cp "$B.sig" "release/Precise-Gunplay-Setup-${V}.exe.sig"
+          cp src-tauri/target/release/precise-gunplay.exe "release/Precise-Gunplay-Portable-${V}.exe"
+          node scripts/release-manifests.js release "$V" "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+
+      - name: Publier
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --title "${GITHUB_REF_NAME#v}" --notes ""
