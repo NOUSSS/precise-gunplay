@@ -649,6 +649,11 @@ fn pick_mode(d: &Value, w: f64, h: f64, hz: f64) -> (f64, f64, f64) {
     (w, h, if want != 0.0 { want } else { 60.0 })
 }
 
+/// Écran choisi, comparé en entier (comme JSON.stringify côté Electron) : identifiant, sortie GDI et nom.
+fn screen_key(screen: &Value) -> String {
+    serde_json::to_string(screen).unwrap_or_default()
+}
+
 impl Ctx {
     fn cfg(&self) -> Value {
         self.settings.stretch()
@@ -862,7 +867,7 @@ impl Ctx {
         let on = c.at("enabled").truthy();
         let s = &self.stretch;
         // Autre écran choisi : l'ancien revient en native, la résolution native du nouveau est relevée.
-        let screen_key = c.at("screen").js_string();
+        let screen_key = screen_key(c.at("screen"));
         let previous = s.screen_key.replace(Some(screen_key.clone()));
         if previous.is_some() && previous.as_deref() != Some(screen_key.as_str()) {
             self.spawn_exclusive(|me| async move { me.switch_screen().await });
@@ -1785,6 +1790,15 @@ impl Ctx {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn ecran_choisi() {
+        let a = serde_json::json!({ "id": "A", "gdi": "\\\\.\\DISPLAY1", "name": "Écran A" });
+        let b = serde_json::json!({ "id": "B", "gdi": "\\\\.\\DISPLAY2", "name": "Écran B" });
+        assert_ne!(super::screen_key(&a), super::screen_key(&b));
+        assert_eq!(super::screen_key(&a), super::screen_key(&a.clone()));
+        assert_ne!(super::screen_key(&a), super::screen_key(&serde_json::Value::Null));
+    }
     use super::*;
 
     #[test]
