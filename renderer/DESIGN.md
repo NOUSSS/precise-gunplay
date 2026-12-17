@@ -13,6 +13,7 @@ colors:
   scrim: "oklch(0.12 0.012 250 / 0.86)"
   text: "oklch(0.95 0.008 250)"
   text-2: "oklch(0.84 0.012 250)"
+  on-art: "oklch(0.92 0.01 250)"
   muted: "oklch(0.71 0.018 250)"
   faint: "oklch(0.57 0.02 250)"
   focus: "oklch(0.95 0.008 250 / 0.7)"
@@ -143,7 +144,7 @@ components:
     rounded: "{rounded.sm}"
     padding: "8px 12px"
   nav-item-active:
-    backgroundColor: "{colors.raised-2}"
+    backgroundColor: "oklch(0.3 0.08 18)"
     textColor: "{colors.text}"
   panel:
     backgroundColor: "{colors.raised}"
@@ -191,7 +192,7 @@ L’app se lit comme l’écran que le jeu affiche avant une partie : un fond g
 
 Le graphite est un acier : un gris bleuté froid (teinte 250, chroma 0,012 à 0,022) contre lequel le rouge du logo ressort. La profondeur vient de cinq paliers de clarté, jamais d’un contour. La densité est celle d’un outil : texte courant en 14 px léger, listes en bandes séparées de 2 px, valeurs alignées en chiffres tabulaires. La seule forme qui signe l’app est la coupe à 45° tirée des facettes du logo, posée sur les blocs vedettes et sur le bouton principal.
 
-Le mouvement est sobre : une courbe, une durée, des fondus en opacité, une pression à 97,5 %. Les illustrations du jeu (agents, cartes, bannières) portent la couleur ; l’interface reste neutre autour d’elles.
+Le mouvement est sobre : une courbe, une durée, des fondus en opacité, une pression à 97,5 %. Les illustrations et les couleurs du jeu (agents, gammes de skins, rangs, résultats) portent la couleur, franche et d’une seule teinte par bloc ; l’interface reste neutre autour d’elles. Une page de texte, de réglages ou de statistiques ne reçoit pas de teinte plaquée.
 
 **Key Characteristics:**
 - Surfaces graphite acier en paliers de clarté, sans contour.
@@ -222,7 +223,7 @@ Un graphite acier, gris bleuté froid, et trois couleurs de sens qui ne servent 
 - **Creux** (`sunken`) : barre de titre, barre latérale, champs, fond d’un groupe de choix.
 - **Sol** (`ground`) : le fond des pages.
 - **Relief 1** (`raised`) : panneaux, bandes de liste, cartes.
-- **Relief 2** (`raised-2`) : survol d’une bande, blocs posés dans un panneau, bouton secondaire, plaque de la page active, fenêtre de confirmation.
+- **Relief 2** (`raised-2`) : survol d’une bande, blocs posés dans un panneau, bouton secondaire, fenêtre de confirmation.
 - **Relief 3** (`raised-3`) : choix actif d’un groupe, pastilles neutres, toasts, pistes des barres.
 - **Filets** (`line`, `line-strong`) : séparateurs à l’intérieur d’un panneau, bord des champs, contour de survol des cartes illustrées.
 - **Ombre des voiles** (`shade`) : la couleur de tous les voiles sombres posés sur les images ; chaque voile la reprend avec sa propre opacité (`oklch(from var(--shade) l c h / …)`), si bien qu’un changement de palette les emporte.
@@ -237,6 +238,26 @@ Les couleurs des groupes en partie (`PARTY_COLORS` dans `app.js`, violet, bleu, 
 **La règle du sens unique.** Chaque couleur de sens garde le même sens partout : vert pour gagner et pour les alliés, rouge pour perdre et pour les adversaires, or pour vous et l’attente. Un état sans enjeu prend une pastille neutre (`raised-3`).
 
 **La règle du toast neutre.** Les toasts ont tous le même fond neutre ; une erreur se reconnaît à son icône rouge, pas à un fond teinté.
+
+**La règle de la couleur venue du jeu.** Seul ce qui a une couleur dans le jeu en porte une : un agent (sa première couleur), une gamme de skin, un rang, un résultat (vert, rouge). Jamais de teinte ni de dégradé posé sur un panneau de texte, de réglages ou de statistiques (liste de souhaits, statistiques, groupe, résolution étirée, paramètres), ni d’avatar coloré inventé.
+Pourquoi : une couleur plaquée là où le jeu n’en donne pas fait forcé et sale ; la joie vient des images et des couleurs du jeu.
+<!-- 2026-12-16 : « faut pas forcer ton histoire de couleur » ; dégradé doré de la liste de souhaits jugé « horrible » ; couleurs retirées des statistiques, du groupe, de la résolution étirée et des initiales des amis -->
+
+**La règle de la teinte unique.** Un bloc coloré n’a qu’une teinte : un dégradé fait varier la clarté et la saturation d’une seule couleur (`oklch(from var(--c1) L C h)`), jamais deux couleurs d’agent mêlées.
+Pourquoi : deux teintes sombres mêlées donnent une couleur sale et un bloc brouillon.
+<!-- 2026-12-16 : dégradé marron-vert de l’agent favori jugé « trop agressif », cartes « très brouillon » -->
+
+**La règle de la couleur franche.** Une couleur posée doit être franche : jamais de brun, d’olive ou de teinte sombre et désaturée. Si une couleur ne peut pas être franche à cet endroit, l’élément reste neutre.
+Pourquoi : une couleur sombre et terne alourdit l’écran au lieu de l’égayer, l’inverse du but.
+<!-- 2026-12-16 : « les couleurs sont sombres et fades » (pastilles, porte-monnaie) -->
+
+**La règle du fond qui reste clair.** Un dégradé coloré ne descend jamais au noir : sa clarté reste entre 0,3 et 0,5. Une barre posée sur une couleur court sur une piste claire (`oklch(1 0 0 / 0.16)`), jamais sur `raised-3`.
+Pourquoi : le bloc paraît sombre et la barre disparaît dans son fond.
+<!-- 2026-12-16 : carte de rang : « ça passe sur du trop sombre, le contraste avec la barre de progression est pas terrible » -->
+
+**La règle des pastilles neutres.** Le porte-monnaie et les pastilles de résumé (historique) gardent le fond `raised` ; seul leur libellé s’éclaircit (`text-2`, graisse 400).
+Pourquoi : plusieurs pastilles de couleur côte à côte font tape-à-l’œil sans rien dire de plus.
+<!-- 2026-12-16 : pastilles colorées : « les couleurs on a qu’à remettre comme avant » -->
 
 ## Typography
 
@@ -261,6 +282,10 @@ La largeur condensée (`--cond`, 75 %) et les chiffres tabulaires s’appliquen
 **La règle de la largeur du jeu.** Toute valeur (score, stat, prix, compteur, niveau) et tout nom du jeu passe en condensée 75 % avec chiffres tabulaires. Le texte qui explique reste en largeur normale.
 
 **La règle du texte léger.** Le texte courant est en 300, les libellés en 400, l’emphase en 600, les chiffres et noms du jeu en 700. Aucune autre graisse.
+
+**La règle du texte sur couleur.** Le texte secondaire posé sur une couleur du jeu (agent, rang) est en graisse 400 et en `on-art`, jamais en Light 300 ni en gris `muted` : c’est la seule exception à la règle du texte léger.
+Pourquoi : le Light gris disparaît sur un fond coloré.
+<!-- 2026-12-16 : « les textes gris trop fins » -->
 
 ## Layout
 
@@ -311,7 +336,7 @@ Des plaques sobres, d’un palier plus claires que leur fond.
 
 ### Cards / Containers
 - **Corner Style:** 6 px pour les panneaux et les cartes, 4 px pour les bandes.
-- **Background:** `raised` pour un panneau ; une carte de boutique ou de rang se teinte de sa rareté ou de son rang (12 à 16 % mêlés à `raised`) ; les cartes illustrées posent l’image et un voile sombre en bas pour le texte.
+- **Background:** `raised` pour un panneau ; une carte de boutique ou de collection prend la couleur de sa gamme, pleine au centre (55 % mêlés à `raised`) et plus sombre sur les bords (24 %) ; une carte d’agent passe de la couleur de l’agent éclaircie (clarté 0,5, chroma 0,13) en haut à sa version sombre (0,3) en bas ; les cartes illustrées posent l’image et un voile sombre en bas pour le texte.
 - **Shadow Strategy:** aucune (voir Elevation & Depth).
 - **Border:** aucun.
 - **Internal Padding:** 16 px pour un panneau, 12 à 14 px pour une carte compacte.
@@ -323,18 +348,19 @@ Des plaques sobres, d’un palier plus claires que leur fond.
 
 ### Navigation
 - **Style:** barre latérale en creux de 232 px ; une entrée par page, icône de 19 px et libellé 14 px en 400 `muted`. Une icône par ligne est voulue : c’est l’identité de l’app, une exception confirmée par l’utilisateur.
-- **States:** survol `raised` ; page active marquée par une plaque `raised-2` qui glisse d’une entrée à l’autre, texte en 600 et icône rouge. Pastille rouge pour un compte, point vert ou rouge pour une nouveauté.
+- **States:** survol `raised` ; page active marquée par une plaque rouge sombre (`oklch(from red 0.3 0.08 h)`) qui glisse d’une entrée à l’autre, texte en 600 et icône rouge. Pastille rouge pour un compte, point vert ou rouge pour une nouveauté.
 - **Carte du compte:** en pied de barre, la bannière du joueur sous un voile, avatar de 42 px, niveau en tag, titre en or.
 
 ### Strips
 La rangée de liste de l’app : partie de l’historique, derniers matchs, joueurs en direct, amis, cartes jouées, armes.
 - Fond `raised` (ou `raised-2` dans un panneau), coins de 4 px, 2 px entre deux bandes, grille de colonnes identique pour toutes les lignes.
-- Survol : un palier de plus. Une bande ouverte (détail d’une partie) prend `raised-2` et s’écarte de 12 px.
-- L’image de la carte ou la bannière du joueur peut passer en fond, à 20 à 25 % d’opacité, fondue vers la gauche.
-- Le résultat se lit à la couleur du score (vert ou `red-text`), votre ligne à un voile d’or, un groupe à un trait de 4 px à sa couleur.
+- Survol : un voile clair à 4 % par-dessus le fond, qui garde la teinte du résultat. Une bande ouverte (détail d’une partie) prend `raised-2` et s’écarte de 12 px.
+- L’image de la carte ou la bannière du joueur peut passer en fond, à 25 à 32 % d’opacité, fondue vers la gauche.
+- Le résultat se lit à la couleur du score (vert ou `red-text`) ; dans l’historique, un trait de 4 px vert ou rouge à gauche et un fondu de la même couleur sur les 40 premiers pour cent. Votre ligne prend un voile d’or, un groupe un trait de 4 px à sa couleur.
+- Un trait de couleur à gauche est toujours droit : la bande qui le porte perd l’arrondi de ses deux coins gauches.
 
 ### Hero Blocks
-Agent favori, carte de rang, en-tête de partie en direct, vue d’ensemble des statistiques, fenêtre de confirmation : coupés à 45° (12 px), chiffres en condensée 26 à 44 px. L’agent favori prend la teinte de l’agent et son portrait dépasse du cadre de 60 px vers le haut ; la carte de rang se teinte de la couleur du rang ; l’en-tête de partie pose la carte jouée sous un voile qui part de la gauche.
+Agent favori, carte de rang, en-tête de partie en direct, vue d’ensemble des statistiques, fenêtre de confirmation : coupés à 45° (12 px), chiffres en condensée 26 à 44 px. L’agent favori prend une seule teinte, tirée de la première couleur de l’agent : sombre et peu saturée à gauche sous le texte (clarté 0,25), pleine derrière le portrait (0,46, chroma 0,13), jamais deux couleurs mêlées ; son portrait dépasse du cadre de 60 px vers le haut. La carte de rang prend la couleur du rang (clarté 0,36 vers 0,3, sans descendre au noir, un « Non classé » reste gris) et sa barre court sur une piste claire à 16 % ; le texte secondaire posé sur ces couleurs est `on-art` en graisse 400 ; l’en-tête de partie pose la carte jouée sous un voile qui part de la gauche.
 
 ### Pills and Badges
 Tag 11 px en 600, coins de 2 px. Neutre (`raised-3`) pour un état sans enjeu ; or pour l’attente (sélection d’agent) et le MVP, vert pour la file, argent pour le MVP d’équipe, rouge pour une réduction. Un badge ne reste que s’il porte une information qui change.
