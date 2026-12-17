@@ -48,6 +48,10 @@ pub enum Msg {
     Call(String, Vec<Value>, oneshot::Sender<Value>),
     PageLoaded,
     Hotkey(String),
+    /// Overlay : jeu au premier plan ou touche Tab changés.
+    OverlayInput,
+    /// Page de l'overlay chargée.
+    OverlayLoaded,
     Quit,
 }
 
@@ -68,6 +72,7 @@ pub struct Ctx {
     pub st: Stats,
     pub up: Updater,
     pub stretch: Stretch,
+    pub overlay: crate::overlay::Overlay,
     status: RefCell<Value>,
     connecting: Cell<bool>,
     checking: Cell<bool>,
@@ -97,6 +102,8 @@ pub fn start(app: AppHandle, data_dir: PathBuf) {
                         }
                         Msg::PageLoaded => ctx.emit("status", ctx.status.borrow().clone()),
                         Msg::Hotkey(id) => ctx.stretch_hotkey(&id),
+                        Msg::OverlayInput => ctx.overlay_input(),
+                        Msg::OverlayLoaded => ctx.overlay_loaded(),
                         Msg::Quit => {
                             tokio::task::spawn_local(async move { ctx.quit().await });
                         }
@@ -120,6 +127,7 @@ impl Ctx {
             st: Stats::new(&data_dir),
             up: Updater::new(&data_dir, app.package_info().version.to_string()),
             stretch: Stretch::new(&data_dir),
+            overlay: Default::default(),
             status: RefCell::new(json!({ "connected": false, "message": "Recherche du Riot Client…" })),
             connecting: Cell::new(false),
             checking: Cell::new(false),
@@ -156,6 +164,7 @@ impl Ctx {
         tokio::task::spawn_local(async move { me.try_connect().await });
         self.watch_connection();
         self.stretch_start();
+        self.overlay_start();
     }
 
     /// Événement vers l'interface (window.api.on).
