@@ -1,0 +1,71 @@
+/* Overlay en jeu : mêmes jetons que l'app (styles.css), sur un fond transparent. Le panneau est centré
+   verticalement dans une bande à droite de l'écran du jeu ; tout le reste de la fenêtre reste invisible. */
+
+:root {
+  --panel: oklch(0.165 0.014 250 / 0.9);
+  --row: oklch(0.2 0.016 250 / 0.85);
+  --line: oklch(0.275 0.018 250);
+  --text: oklch(0.95 0.008 250);
+  --muted: oklch(0.71 0.018 250);
+  --faint: oklch(0.57 0.02 250);
+  --red: oklch(0.645 0.225 18);
+  --red-fill: oklch(0.575 0.215 20);
+  --red-text: oklch(0.73 0.165 15);
+  --green: oklch(0.82 0.13 185);
+  --gold: oklch(0.86 0.15 85);
+  --draw: oklch(0.6 0.02 250);
+  --pending: oklch(0.275 0.02 250);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: transparent; overflow: hidden; }
+body {
+  display: flex; align-items: center; justify-content: flex-end;
+  font: 13px/1.25 Bahnschrift, 'Segoe UI', sans-serif; color: var(--text);
+  user-select: none; -webkit-user-select: none; cursor: default;
+}
+
+.panel { width: 100%; padding: 10px; background: var(--panel); border-radius: 6px; display: grid; gap: 8px; }
+.panel[hidden] { display: none; }
+
+.head { display: flex; align-items: baseline; gap: 8px; }
+.brand { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.brand b { color: var(--red); font-weight: 600; }
+.facts { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+
+.team { display: grid; gap: 2px; }
+.team header { display: flex; align-items: center; gap: 6px; padding: 0 6px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.team header b { font-size: 15px; letter-spacing: 0; }
+.team.ally header b { color: var(--green); }
+.team.enemy header b { color: var(--red-text); }
+.cols { margin-left: auto; display: grid; grid-template-columns: 38px 34px 50px; gap: 4px; text-align: right; color: var(--faint); }
+
+.row {
+  display: grid; grid-template-columns: 30px 1fr auto 50px; align-items: center; gap: 8px;
+  padding: 4px 6px; background: var(--row); border-left: 3px solid transparent; border-radius: 3px;
+}
+.row.party { border-left-color: var(--pc); }
+.row.me .name { color: var(--gold); }
+.agent { width: 30px; height: 30px; border-radius: 3px; object-fit: cover; background: oklch(0.235 0.018 250); }
+.agent.empty { display: grid; place-items: center; color: var(--faint); }
+.who { min-width: 0; }
+.name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+.lock { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+.sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rank { display: inline-flex; align-items: center; gap: 4px; }
+.rank img { width: 16px; height: 16px; }
+.rr { color: var(--faint); }
+
+.nums { display: grid; grid-template-columns: 38px 34px; gap: 4px; text-align: right; font-variant-numeric: tabular-nums; }
+.good { color: var(--green); }
+.bad { color: var(--red-text); }
+.muted { color: var(--faint); }
+
+.form { display: flex; gap: 3px; justify-content: flex-end; }
+.form i { width: 7px; height: 7px; border-radius: 50%; background: var(--pending); }
+.form i.win { background: var(--green); }
+.form i.loss { background: var(--red-fill); }
+.form i.draw { background: var(--draw); }
+
+.foot { font-size: 11px; color: var(--faint); padding: 0 2px; }
