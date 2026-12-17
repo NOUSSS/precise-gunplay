@@ -1,3 +1,4 @@
 **/*.json
 Dockerfile
 .dockerignore
+_headers

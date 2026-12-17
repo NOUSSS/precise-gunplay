@@ -1,0 +1,38 @@
+name: Site
+
+# Publie le site vitrine (dossier site/) sur Cloudflare Pages : precise-gunplay.pages.dev.
+# Secrets requis : CLOUDFLARE_API_TOKEN (jeton limité à « Cloudflare Pages : Modifier ») et CLOUDFLARE_ACCOUNT_ID.
+# Sans jeton, le job ne publie rien et le signale.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Jeton absent
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::Secret CLOUDFLARE_API_TOKEN absent, site non publié"
+
+      - name: Publier
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          mkdir dist
+          cp -r site/index.html site/styles.css site/main.js site/_headers site/fonts site/img site/media dist/
+          find dist -name "*.json" -delete
+          npx --yes wrangler@4 pages deploy dist --project-name precise-gunplay --branch main --commit-dirty=true
