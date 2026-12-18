@@ -16,14 +16,14 @@ Compagnon VALORANT pour Windows. Le produit est décrit dans `PRODUCT.md`, le de
 
 ## Interdits
 
-- Aucune action sur le compte par le Riot Client (gestion du groupe, messages, sélection ou verrouillage d'agent,
-  esquive) : Riot peut sanctionner. Elles restent grisées (`restrictions` dans `src-tauri/src/app.rs`).
+- Aucune action sur le compte par le Riot Client : Riot peut sanctionner. Gestion du groupe et messages restent grisés
+  (`restrictions` dans `src-tauri/src/app.rs`) ; sélection d'agent, agent auto et esquive ont été retirés.
 - Jamais d'accès au processus du jeu (mémoire, injection) : seulement le journal `ShooterGame.log`, les API locales du
   Riot Client et l'écran.
 
 ## Travail
 
-- Vérifier avant de dire fini : `npm run check` (syntaxe de tout le JS, tests de `test/`), et pour le Rust
+- Vérifier avant de dire fini : `npm run check` (syntaxe de tout le JS ; ses tests ne couvrent que le code Electron), et pour le Rust
   `cargo check --target x86_64-pc-windows-msvc` ou `cargo test` sous Windows (la CI lance `npm run check` et
   `cargo test` sur chaque PR). Pour l'interface : `node scripts/captures.js [pages]` (vraie interface, données fictives, fenêtre
   minimale et 1080p). Montrer la preuve (sortie de commande, capture, essai) dans la PR ou la réponse.

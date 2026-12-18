@@ -52,7 +52,7 @@ Sous Windows, avec Rust et Node :
 ```bash
 cd src-tauri
 cargo run                                   # lancer l'app
-npx @tauri-apps/cli@2.13.1 build            # installeur dans target/release/bundle/nsis/
+npx @tauri-apps/cli@2.13.1 build            # installeur dans target/release/bundle/nsis/ (demande TAURI_SIGNING_PRIVATE_KEY)
 ```
 
 `npm run check` vérifie le JavaScript, `node scripts/captures.js` prend des captures de l'interface avec des données
