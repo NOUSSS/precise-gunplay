@@ -4,12 +4,12 @@
 
 web
 
-L'application elle-même est une app de bureau Electron pour Windows (x64) ; son interface est du HTML/CSS. La landing page est un site web statique.
+L'application elle-même est une app de bureau Tauri pour Windows (x64) ; son interface est du HTML/CSS. La landing page est un site web statique.
 
 ## Stack
 
-- Application : Electron 45, HTML/CSS/JS sans framework (`renderer/`), processus principal Node (`main.js`, `src/`).
-- Landing page : HTML/CSS statique dans `site/`, servie depuis le VPS Coolify (derrière Cloudflare). Choix de l'utilisateur le 2026-10-29.
+- Application : Tauri 2 (WebView2), HTML/CSS/JS sans framework (`renderer/`), logique en Rust (`src-tauri/`). L'ancienne version Electron (`main.js`, `src/`) n'est plus compilée.
+- Landing page : HTML/CSS statique dans `site/`, publiée sur Cloudflare Pages (precise-gunplay.pages.dev) par le workflow Site.
 
 ## Users
 
