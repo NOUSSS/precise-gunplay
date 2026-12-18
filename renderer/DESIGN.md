@@ -182,7 +182,7 @@ components:
 
 # Design System: Precise Gunplay (application)
 
-Ce fichier décrit l’application Electron (`renderer/`). La landing page (`site/`) est une autre entité, avec sa propre direction, documentée par le `DESIGN.md` de la racine : aucun jeton ni composant ne passe de l’une à l’autre, seuls le nom et le logo sont communs. Les jetons font foi en tête de `renderer/styles.css` ; ce document les reprend et dit où ils servent.
+Ce fichier décrit l’application (`renderer/`). La landing page (`site/`) est une autre entité, avec sa propre direction, documentée par le `DESIGN.md` de la racine : aucun jeton ni composant ne passe de l’une à l’autre, seuls le nom et le logo sont communs. Les jetons font foi en tête de `renderer/styles.css` ; ce document les reprend et dit où ils servent.
 
 ## Overview
 
@@ -230,7 +230,7 @@ Un graphite acier, gris bleuté froid, et trois couleurs de sens qui ne servent 
 - **Voile** (`scrim`) : sous un texte posé sur une image.
 - **Texte** (`text`, `text-2` sur image, `muted` secondaire, `faint` pour les axes et l’inactif) ; **focus** (`focus`) pour l’anneau clavier.
 
-Les couleurs des groupes en partie (`PARTY_COLORS` dans `app.js`, violet, bleu, orange, rose, vert-jaune) sont des couleurs de données, choisies hors du rouge, du vert et de l’or ; elles ne servent qu’à repérer un groupe. Les graphiques lisent leurs couleurs dans ces jetons au démarrage (`CHART` dans `app.js`). La fenêtre Electron (`main.js`) recopie le sol, le creux et le texte en hexadécimal pour le fond et les boutons de la fenêtre : un changement de ces jetons doit y être reporté.
+Les couleurs des groupes en partie (`PARTY_COLORS` dans `app.js`, violet, bleu, orange, rose, vert-jaune) sont des couleurs de données, choisies hors du rouge, du vert et de l’or ; elles ne servent qu’à repérer un groupe. Les graphiques lisent leurs couleurs dans ces jetons au démarrage (`CHART` dans `app.js`). La fenêtre (`src-tauri/src/main.rs` pour le fond, `src-tauri/src/init.js` pour les boutons) recopie le sol et le texte en hexadécimal : un changement de ces jetons doit y être reporté.
 
 ### Named Rules
 **La règle du rouge compté.** Le rouge dit « agissez ici », « c’est en cours » ou « perdu ». Un seul bouton rouge par écran ; jamais de rouge pour décorer un titre, un fond de carte ou une icône de rubrique.

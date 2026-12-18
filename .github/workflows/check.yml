@@ -1,6 +1,6 @@
 name: Vérification
 
-# Syntaxe de tous les fichiers JS et tests, sur chaque PR et sur main.
+# Syntaxe de tous les fichiers JS et tests, puis tests Rust de l'app (Windows seulement), sur chaque PR et sur main.
 on:
   pull_request:
   push:
@@ -20,3 +20,16 @@ jobs:
           node-version: 22
 
       - run: npm run check
+
+  rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Tester
+        working-directory: src-tauri
+        run: cargo test

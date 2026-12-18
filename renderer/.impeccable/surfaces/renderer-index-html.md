@@ -9,7 +9,7 @@ related_targets: ["renderer/styles.css","renderer/app.js"]
 
 Mode : Operate. Joueur Valorant sur PC, entre deux parties ou pendant la sélection d'agent, écran secondaire ou alt-tab, pièce sombre. Il vient lire un chiffre (RR, K/D, prix, score) et agir (verrouiller, acheter, lier un compte).
 
-Contraintes : Electron 33, HTML/CSS/JS sans framework, CSP sans police externe, fenêtre min 1040×680. Identité du site : DESIGN.md à la racine, entité distincte.
+Contraintes : Tauri 2 (WebView2), HTML/CSS/JS sans framework, CSP sans police externe, fenêtre min 1040×680. Identité du site : DESIGN.md à la racine, entité distincte.
 
 ## Direction contract
 
