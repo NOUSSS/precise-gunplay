@@ -24,9 +24,7 @@
       "preload.js",
       "src/**/*",
       "renderer/**/*",
-      "!renderer/DESIGN.md",
-      "!renderer/design.json",
-      "!renderer/.impeccable/**"
+      "!renderer/DESIGN.md"
     ],
     "directories": {
       "output": "dist"
