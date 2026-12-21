@@ -12,7 +12,7 @@
   --raised-2: oklch(0.235 0.018 250); /* survol, blocs posés dans un panneau */
   --raised-3: oklch(0.275 0.02 250); /* choix actif, pistes */
   --line: oklch(0.275 0.018 250);    /* filets */
-  --line-strong: oklch(0.37 0.022 250);
+  --line-strong: oklch(0.37 0.022 250); /* contour de survol des cartes illustrées, bord d'un champ survolé */
   --shade: oklch(0.12 0.012 250);    /* ombre des voiles posés sur les images */
   --scrim: oklch(from var(--shade) l c h / 0.86); /* voile sous un texte posé sur une image */
 
@@ -20,9 +20,9 @@
   --text: oklch(0.95 0.008 250);
   --text-2: oklch(0.84 0.012 250);   /* texte secondaire posé sur une image */
   --on-art: oklch(0.92 0.01 250);    /* texte secondaire posé sur une couleur du jeu (agent, rang) */
-  --muted: oklch(0.71 0.018 250);
+  --muted: oklch(0.71 0.018 250); /* texte secondaire */
   --faint: oklch(0.57 0.02 250);     /* axes, éléments inactifs */
-  --focus: oklch(from var(--text) l c h / 0.7);
+  --focus: oklch(from var(--text) l c h / 0.7); /* anneau clavier */
 
   /* ---- Couleurs qui portent un sens ---- */
   /* Rouge du logo : action principale, page active, défaites et adversaires. Jamais en décor. */
@@ -30,7 +30,7 @@
   --red-fill: oklch(0.575 0.215 20); /* aplat qui porte du texte blanc */
   --red-fill-hover: oklch(0.615 0.22 19);
   --red-text: oklch(0.73 0.165 15);  /* rouge lisible en petit texte */
-  --red-tint: oklch(0.645 0.225 18 / 0.14);
+  --red-tint: oklch(0.645 0.225 18 / 0.14); /* fond des erreurs, du bouton de danger et de la pastille « As » */
   /* Vert turquoise : victoire et alliés */
   --green: oklch(0.82 0.13 185);
   --green-ink: oklch(0.27 0.045 185); /* texte posé sur le vert */

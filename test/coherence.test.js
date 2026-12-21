@@ -17,24 +17,31 @@ function between(text, start, end) {
   assert.ok(i >= 0 && j > i, `Repère introuvable : ${start}`);
   return text.slice(i + start.length, j);
 }
+// Fichiers du dépôt, suivis ou nouveaux, sans ceux qui viennent d'être supprimés.
+const files = (...dirs) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...dirs], { cwd: ROOT, encoding: 'utf8' })
+  .split('\n').filter((f) => f && fs.existsSync(path.join(ROOT, f)));
 const noComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
 
 test('chaque canal de window.api existe dans l\'app et dans le banc de démonstration', () => {
   const rust = between(read('src-tauri/src/app.rs'), 'match ch {', '\n            _ => err(');
   const arms = unique(all(rust, /^ {12}("[^=]+?) =>/gm).flatMap((a) => all(a, /"([\w-]+)"/g)));
   const mock = unique(all(between(read('.github/media/video/demo/mock-api.js'), 'const HANDLERS = {', '\n  };'), /^ {4}'?([\w-]+)'?: \{/gm));
-  const called = unique(all(read('renderer/app.js'), /\bcall\('([\w-]+)'/g));
+  const app = read('renderer/app.js');
+  // call('canal') et call(condition ? 'canal' : 'autre-canal')
+  const called = unique([...app.matchAll(/\bcall\((?:[^'(),]*\? '([\w-]+)' : )?'([\w-]+)'/g)].flatMap((m) => m.slice(1)).filter(Boolean));
   assert.ok(called.length > 20, 'Appels introuvables dans renderer/app.js');
   assert.deepEqual(mock, arms, 'mock-api.js et app.rs n\'ont pas les mêmes canaux');
   assert.deepEqual(called.filter((c) => !arms.includes(c)), [], 'Canaux appelés par app.js, absents de app.rs');
 
   const events = (f) => unique(all(between(read(f), 'EVENTS = new Set([', '])'), /'([\w-]+)'/g));
-  assert.deepEqual(events('.github/media/video/demo/mock-api.js'), events('src-tauri/src/init.js'), 'Événements différents');
+  const known = events('src-tauri/src/init.js');
+  assert.deepEqual(events('.github/media/video/demo/mock-api.js'), known, 'Événements différents');
+  assert.deepEqual(unique(all(app, /\bapi\.on\('([\w-]+)'/g)).filter((e) => !known.includes(e)), [], 'Événements écoutés par app.js, absents de init.js');
 });
 
 // ---------- Interface de l'app ----------
 const stylesheets = fs.readdirSync(path.join(ROOT, 'renderer')).filter((f) => f.endsWith('.css')).map((f) => `renderer/${f}`);
-const tokens = (css) => Object.fromEntries([...between(css, ':root {', '\n}').matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
+const tokens = (css) => Object.fromEntries([...(css.match(/:root \{([\s\S]*?)\n\}/)?.[1] || '').matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
 const TOKENS = tokens(noComments(read('renderer/styles.css')));
 
 function hex(oklch) {
@@ -58,12 +65,19 @@ test('la fenêtre reprend le fond et le texte de styles.css', () => {
 });
 
 test('les feuilles de l\'app suivent les règles de renderer/DESIGN.md', () => {
-  const sizes = Object.keys(TOKENS).filter((t) => /^t-\d+$/.test(t)).map((t) => TOKENS[t]);
-  const weights = Object.keys(TOKENS).filter((t) => t.startsWith('w-')).map((t) => TOKENS[t]);
-  const isVar = (v) => /^var\(--[\w-]+\)$/.test(v);
+  const scale = (prefix) => {
+    const names = Object.keys(TOKENS).filter((t) => t.startsWith(prefix));
+    return new Set(names.flatMap((t) => [TOKENS[t], `var(--${t})`]));
+  };
+  const sizes = scale('t-');
+  const weights = scale('w-');
   const rules = {
-    'font-size': [(v) => isVar(v) || sizes.includes(v) || v.endsWith('em'), 'taille hors de l\'échelle --t-*'],
-    'font-weight': [(v) => isVar(v) || weights.includes(v), 'graisse hors de --w-*'],
+    font: [(v) => {
+      const [, weight, size, family] = v.match(/^(\S+) ([^\s/]+)(?:\/\S+)? (.+)$/) || [];
+      return v === 'inherit' || (weights.has(weight) && sizes.has(size) && family === 'var(--font)');
+    }, 'raccourci hors des jetons'],
+    'font-size': [(v) => sizes.has(v) || /^[\d.]+em$/.test(v), 'taille hors de l\'échelle --t-*'],
+    'font-weight': [(v) => weights.has(v), 'graisse hors de --w-*'],
     'font-family': [(v) => v === 'var(--font)', 'une seule police, var(--font)'],
     'letter-spacing': [(v) => v === '0', 'pas de lettres espacées'],
     'text-transform': [(v, sel) => v === 'none' || sel.endsWith('::first-letter'), 'pas de capitales forcées'],
@@ -99,10 +113,8 @@ test('la CSP du site porte l\'empreinte du script en ligne', () => {
 });
 
 test('l\'app et le site vouvoient', () => {
-  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'renderer', 'site', 'src-tauri/src'], { cwd: ROOT, encoding: 'utf8' })
-    .split('\n').filter((f) => /\.(js|html|rs)$/.test(f));
   const errors = [];
-  for (const file of files) {
+  for (const file of files('renderer', 'site', 'src-tauri/src').filter((f) => /\.(js|html|rs)$/.test(f))) {
     read(file).split('\n').forEach((line, i) => {
       const text = line.replace(/(^|\s)\/\/.*$/, '').replace(/&nbsp;/g, ' ');
       const m = text.match(/(?<![\wÀ-ÿ.$-])(?:(?:tu|toi|te|ton|ta|tes) (?=[a-zà-ÿ])|t[’'](?=[aàâeéèêiîoôuyh][a-zà-ÿ]))[\wÀ-ÿ]+/i);
@@ -117,7 +129,7 @@ test('l\'app et le site vouvoient', () => {
 const LIMITS = { 'AGENTS.md': 5000, 'CLAUDE.md': 200, 'PRODUCT.md': 5000, 'DESIGN.md': 6000, 'renderer/DESIGN.md': 9000 };
 
 test('les consignes restent courtes et citent des fichiers qui existent', () => {
-  const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+  const tracked = files();
   const exists = (p) => tracked.some((f) => f === p || f.startsWith(p.endsWith('/') ? p : `${p}/`));
   for (const [file, max] of Object.entries(LIMITS)) {
     const text = read(file);

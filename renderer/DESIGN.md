@@ -2,7 +2,7 @@
 
 Ce fichier décrit l’application (`renderer/`). Le site a sa propre direction (`DESIGN.md` à la racine) : ils partagent le nom et le logo, aucun jeton ni composant.
 
-Les valeurs font foi dans `renderer/styles.css`, dont l’en-tête `:root` dit le rôle de chaque jeton. Ici : la direction, et les choix que la feuille ne dit pas.
+Les valeurs font foi dans `renderer/styles.css`, dont l’en-tête `:root` commente les jetons. Ici : la direction, et les choix que la feuille ne dit pas.
 
 ## Direction
 
@@ -40,7 +40,7 @@ Bahnschrift, la DIN installée avec Windows : aucune police à livrer. `npm run 
 
 **La règle du texte sur couleur.** Le texte secondaire posé sur une couleur du jeu (agent, rang) est en 400 et en `on-art`, jamais en Light 300 ni en `muted`, qui disparaissent sur un fond coloré.
 
-Échelle : 44 px pour ce qu’on lit de loin (agent favori, carte, score et compte à rebours en direct), 34 px pour le titre de page et les chiffres clés, 26 px pour les blocs vedettes et les scores de l’historique, 20 px pour les titres de section et les stats, 14 px pour le texte, 13 px pour les boutons, 12 px pour les sous-lignes, 11 px pour les pastilles.
+Échelle : 44 px pour ce qu’on lit de loin (agent favori, carte, score et compte à rebours en direct), 34 px pour le titre de page et les chiffres clés, 26 px pour les blocs vedettes et les scores de l’historique, 20 px pour les titres de section et les stats, 16 px pour les prix et les valeurs des lignes serrées, 14 px pour le texte, 13 px pour les boutons, 12 px pour les sous-lignes, 11 px pour les pastilles.
 
 ## Mise en page
 
@@ -62,11 +62,11 @@ Toutes les lignes d’un tableau gardent la même grille de colonnes. Quand la f
 - **Choix en cours :** une plaque `raised-3` qui glisse dans un groupe de choix, un contour rouge sur une vignette d’agent ou de portée ; jamais les deux à la fois.
 - **Menu :** une icône par ligne, voulue par le propriétaire. La page active prend une plaque rouge sombre et une icône rouge.
 - **Champs :** le focus passe le filet au rouge, sans anneau ; partout ailleurs, anneau `focus` au clavier.
-- **Bandes :** le résultat se lit à la couleur du score ou du texte, pas à un cadre. Une image de carte ou une bannière peut passer en fond, fondue vers la gauche.
+- **Bandes :** le résultat se lit à la couleur du score ou du texte, pas à un cadre. Le survol pose un voile clair à 4 % par-dessus le fond, pour garder la teinte du résultat. Une image de carte ou une bannière peut passer en fond, fondue vers la gauche.
 - **Cartes de boutique et de collection :** la couleur de leur gamme, pleine au centre et plus sombre sur les bords.
 - **Pastilles :** une pastille ne reste que si elle porte une information qui change.
 - **Zone verrouillée :** grisée, avec un message au clic.
 
 ## Mouvement
 
-Une courbe et une durée (`--ease`, `--dur`) pour tout ; les pages apparaissent par un fondu d’opacité seule. Le mouvement réduit de Windows coupe tout.
+Une courbe et une durée (`--ease`, `--dur`) pour tout, sauf l’ouverture du détail d’une partie, un peu plus lente (0,2 s) ; les pages apparaissent par un fondu d’opacité seule. Le mouvement réduit de Windows coupe tout.
