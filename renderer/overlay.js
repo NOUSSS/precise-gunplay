@@ -1,5 +1,5 @@
 // Overlay en jeu : la page ne fait qu'afficher ce que l'app lui envoie (window.__ov), sans rien demander.
-// Sélection d'agent : tes alliés. En partie (Tab maintenue) : les deux équipes, avec le score.
+// Sélection d'agent : vos alliés. En partie (Tab maintenue) : les deux équipes, avec le score.
 (() => {
   const panel = document.getElementById('panel');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -61,7 +61,7 @@
     const facts = [d.map, queue, pregame ? side : round].filter(Boolean).map(esc).join(' · ');
     panel.innerHTML = `
       <div class="head"><span class="brand">Precise <b>Gunplay</b></span><span class="facts">${facts}</span></div>
-      ${team(pregame ? 'Ton équipe' : 'Alliés', 'ally', d.allies || [], pregame, pregame ? null : d.score?.[0])}
+      ${team(pregame ? 'Votre équipe' : 'Alliés', 'ally', d.allies || [], pregame, pregame ? null : d.score?.[0])}
       ${pregame ? '' : team('Adversaires', 'enemy', d.enemies || [], false, d.score?.[1])}
       <div class="foot">K/D et HS : moyenne de l’acte dans ce mode · Forme : 5 dernières parties</div>`;
     panel.hidden = false;

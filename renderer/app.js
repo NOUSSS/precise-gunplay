@@ -2957,7 +2957,7 @@ PAGES.settings = async () => {
         <label class="switch"><input type="checkbox" id="s-px0" ${s.px0 ? 'checked' : ''}><span></span></label>
       </div>
       <div class="setting-row">
-        <div class="label"><div>Overlay en jeu</div><div>Affiche les stats de tes alliés pendant la sélection d’agent, puis les joueurs de la partie tant que tu maintiens Tab. Rien n’est injecté dans le jeu : l’overlay est une fenêtre posée par-dessus, qui demande VALORANT en plein écran fenêtré.</div></div>
+        <div class="label"><div>Overlay en jeu</div><div>Affiche les stats de vos alliés pendant la sélection d’agent, puis les joueurs de la partie tant que vous maintenez Tab. Rien n’est injecté dans le jeu : l’overlay est une fenêtre posée par-dessus, qui demande VALORANT en plein écran fenêtré.</div></div>
         <label class="switch"><input type="checkbox" id="s-overlay" ${s.overlay !== false ? 'checked' : ''}><span></span></label>
       </div>
       <div class="setting-row">
