@@ -6,13 +6,13 @@ Compagnon VALORANT pour Windows. Le produit est décrit dans `PRODUCT.md`, le de
 ## Pièges
 
 - L'app livrée est la version Tauri : logique en Rust dans `src-tauri/src/`, interface `renderer/` affichée par
-  WebView2 avec le pont `window.api` de `src-tauri/src/init.js`. `main.js`, `preload.js`, `src/` et `test/` sont la
-  version Electron (jusqu'à la 1.22), plus compilée : un changement de comportement se fait dans le Rust.
+  WebView2 avec le pont `window.api` de `src-tauri/src/init.js`. `main.js`, `preload.js`, `src/` et leurs tests dans
+  `test/` sont la version Electron, ni compilée ni maintenue : ne pas y reporter un changement.
 - La version vient de `package.json` seul (`tauri.conf.json` la lit) ; celle de `src-tauri/Cargo.toml` ne sert pas.
 - Le Rust ne compile que pour Windows. Depuis Linux, `cargo check --target x86_64-pc-windows-msvc` dans
   `src-tauri/` (après `rustup target add x86_64-pc-windows-msvc`) ; `cargo test` tourne sur Windows, en CI.
-- `.github/media/video/demo/mock-api.js` imite chaque canal de `window.api` pour le banc de démonstration (vidéo,
-  captures) : un canal ajouté ou changé dans `src-tauri/src/app.rs` s'y reporte.
+- `.github/media/video/demo/mock-api.js` imite `window.api` pour la vidéo et les captures : quand la réponse d'un
+  canal change de forme, l'y reporter (`npm run check` ne compare que les noms des canaux).
 
 ## Interdits
 
@@ -23,10 +23,11 @@ Compagnon VALORANT pour Windows. Le produit est décrit dans `PRODUCT.md`, le de
 
 ## Travail
 
-- Vérifier avant de dire fini : `npm run check` (syntaxe de tout le JS ; ses tests ne couvrent que le code Electron), et pour le Rust
-  `cargo check --target x86_64-pc-windows-msvc` ou `cargo test` sous Windows (la CI lance `npm run check` et
-  `cargo test` sur chaque PR). Pour l'interface : `node scripts/captures.js [pages]` (vraie interface, données fictives, fenêtre
-  minimale et 1080p). Montrer la preuve (sortie de commande, capture, essai) dans la PR ou la réponse.
+- Vérifier avant de dire fini : `npm run check` (syntaxe du JS, tests, cohérence du dépôt dans
+  `test/coherence.test.js`) ; pour le Rust, `cargo check` comme ci-dessus ou `cargo test` sous Windows ; pour
+  l'interface, `node scripts/captures.js [pages]` (vraie interface, données fictives, fenêtre minimale et 1080p). La CI
+  lance `npm run check` et `cargo test` sur chaque PR. Montrer la preuve (sortie de commande, capture, essai) dans la
+  PR ou la réponse.
 - Prouver un correctif n'oblige pas à garder un test. Un test ne reste que s'il attrape une régression plausible que
   les types, le lint et les tests existants ne verraient pas ; « Tests gardés : aucun » est une réponse normale.
   Étendre un test existant plutôt que créer un fichier. Pas de test qui recopie une constante.
