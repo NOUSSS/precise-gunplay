@@ -47,11 +47,16 @@ session Riot qui lui sert à lire la boutique chaque jour). Le même QR code ren
 
 ## Lancer / compiler
 
+Sous Windows, avec Rust et Node :
+
 ```bash
-npm install
-npm start          # lancer en développement
-npm run dist       # génère l'installeur et la version portable dans dist/
+cd src-tauri
+cargo run                                   # lancer l'app
+npx @tauri-apps/cli@2.13.1 build            # installeur dans target/release/bundle/nsis/ (demande TAURI_SIGNING_PRIVATE_KEY)
 ```
+
+`npm run check` vérifie le JavaScript, `node scripts/captures.js` prend des captures de l'interface avec des données
+fictives (Playwright). `main.js` et `src/` sont l'ancienne version Electron, plus compilée.
 
 ## Publier une mise à jour
 
@@ -68,6 +73,6 @@ npm run dist       # génère l'installeur et la version portable dans dist/
 
 Projet non officiel, ni approuvé ni affilié à Riot Games. Il utilise les API non documentées du client.
 Les fonctions qui agissent sur le compte via le Riot Client (gestion du groupe, envoi de messages) sont désactivées dans l'app :
-Riot peut les sanctionner. Elles restent visibles mais grisées (voir `src/restrictions.js`). L'agent auto, la sélection d'agent
+Riot peut les sanctionner. Elles restent visibles mais grisées (voir `restrictions` dans `src-tauri/src/app.rs`). L'agent auto, la sélection d'agent
 et l'esquive ont été retirés.
 Les images et noms viennent de [valorant-api.com](https://valorant-api.com).
