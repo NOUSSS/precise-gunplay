@@ -8,6 +8,7 @@ fn defaults() -> Value {
     json!({
         "regionOverride": "",
         "px0": false, // liste de souhaits liée à PX-0 (le jeton du Riot Client lui est alors transmis)
+        "overlay": true, // overlay en jeu : stats des alliés en sélection d'agent, joueurs de la partie sur Tab
         "stretch": {
             "enabled": false,
             "width": 0, // résolution étirée (0 = pas encore choisie)
@@ -75,7 +76,7 @@ fn stretch_ok(v: &Value) -> bool {
 pub fn sanitize_patch(patch: &Value) -> Res<Value> {
     let ok = only_keys(patch, |k, x| match k {
         "regionOverride" => Some(x.as_str().map(|s| REGIONS.contains(&s)).unwrap_or(false)),
-        "px0" | "openAtLogin" => Some(is_bool(x)),
+        "px0" | "openAtLogin" | "overlay" => Some(is_bool(x)),
         "stretch" => Some(stretch_ok(x)),
         _ => None,
     });
@@ -122,6 +123,10 @@ impl Settings {
         self.value.borrow().at("px0").truthy()
     }
 
+    pub fn overlay(&self) -> bool {
+        self.value.borrow().at("overlay").as_bool().unwrap_or(true)
+    }
+
     pub fn update(&self, patch: &Value) -> Value {
         let next = {
             let cur = self.value.borrow();
@@ -143,6 +148,8 @@ mod tests {
     #[test]
     fn patch() {
         assert!(sanitize_patch(&json!({ "px0": true })).is_ok());
+        assert!(sanitize_patch(&json!({ "overlay": false })).is_ok());
+        assert!(sanitize_patch(&json!({ "overlay": 1 })).is_err());
         assert!(sanitize_patch(&json!({ "regionOverride": "eu" })).is_ok());
         assert!(sanitize_patch(&json!({ "regionOverride": "evil.example" })).is_err());
         assert!(sanitize_patch(&json!({ "stretch": { "native": { "w": 1 } } })).is_err());

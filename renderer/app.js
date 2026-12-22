@@ -2957,6 +2957,10 @@ PAGES.settings = async () => {
         <label class="switch"><input type="checkbox" id="s-px0" ${s.px0 ? 'checked' : ''}><span></span></label>
       </div>
       <div class="setting-row">
+        <div class="label"><div>Overlay en jeu</div><div>Affiche les stats de vos alliés pendant la sélection d’agent, puis les joueurs de la partie tant que vous maintenez Tab. Rien n’est injecté dans le jeu : l’overlay est une fenêtre posée par-dessus, qui demande VALORANT en plein écran fenêtré.</div></div>
+        <label class="switch"><input type="checkbox" id="s-overlay" ${s.overlay !== false ? 'checked' : ''}><span></span></label>
+      </div>
+      <div class="setting-row">
         <div class="label"><div>Lancer au démarrage de Windows</div><div>Ouvre Precise Gunplay à l’ouverture de la session Windows.</div></div>
         <label class="switch"><input type="checkbox" id="s-login" ${s.openAtLogin ? 'checked' : ''}><span></span></label>
       </div>
@@ -2986,6 +2990,7 @@ PAGES.settings = async () => {
   };
   $('#s-login').onchange = async (e) => { state.settings = await call('settings-set', { openAtLogin: e.target.checked }); };
   $('#s-px0').onchange = async (e) => { state.settings = await call('settings-set', { px0: e.target.checked }); };
+  $('#s-overlay').onchange = async (e) => { state.settings = await call('settings-set', { overlay: e.target.checked }); };
   $('#s-assets').onclick = async (e) => {
     e.target.disabled = true;
     try { state.assets = withAssets(await call('assets-refresh')); toast('Données du jeu rechargées.'); }

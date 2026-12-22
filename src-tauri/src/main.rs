@@ -7,6 +7,7 @@ mod caption;
 mod display;
 mod history;
 mod migration;
+mod overlay;
 mod riot;
 mod services;
 mod settings;
@@ -136,7 +137,7 @@ unsafe extern "system" fn session_proc(
 
 /// Options de WebView2. `--remote-debugging-port=` (accepté aussi par la version Electron) ouvre le débogage pour
 /// les mesures ; la fenêtre reste alors au premier plan pour Chromium même recouverte.
-fn browser_args() -> String {
+pub fn browser_args() -> String {
     let mut features = "msWebOOUI,msPdfOOUI,msSmartScreenProtection".to_string();
     let mut extra = String::new();
     if let Some(port) = std::env::args().find(|a| a.starts_with("--remote-debugging-port=")) {
@@ -182,12 +183,20 @@ fn main() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![api, win_cmd])
-        .on_page_load(|_webview, payload| {
+        .on_page_load(|webview, payload| {
             if payload.event() == PageLoadEvent::Finished {
-                app::send(app::Msg::PageLoaded);
+                app::send(if webview.label() == "overlay" { app::Msg::OverlayLoaded } else { app::Msg::PageLoaded });
             }
         })
         .on_window_event(|window, event| {
+            // Fenêtre principale fermée : l'overlay part avec elle, sinon l'app resterait ouverte sans fenêtre.
+            if let WindowEvent::Destroyed = event {
+                if window.label() == "main" {
+                    if let Some(o) = window.app_handle().get_webview_window("overlay") {
+                        let _ = o.destroy();
+                    }
+                }
+            }
             if let WindowEvent::Resized(_) = event {
                 if let Some(w) = window.app_handle().get_webview_window("main") {
                     sync_visibility(&w);

@@ -8,7 +8,10 @@
       "../renderer/index.html",
       "../renderer/app.js",
       "../renderer/styles.css",
-      "../renderer/logo-mark.png"
+      "../renderer/logo-mark.png",
+      "../renderer/overlay.html",
+      "../renderer/overlay.js",
+      "../renderer/overlay.css"
     ]
   },
   "app": {

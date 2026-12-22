@@ -219,6 +219,7 @@ pub struct Services {
     detail_seq: Cell<i64>,
     live_match_id: RefCell<Option<String>>, // partie affichée : seuls ses joueurs sont servis par la file
     live_viewing: Cell<bool>,               // page Partie en direct affichée
+    overlay_active: Cell<bool>,             // overlay en jeu pendant une partie (prépare aussi les stats)
     live_match: RefCell<Option<LiveMatch>>,
     live_party: RefCell<Option<(String, HashSet<String>)>>,
     live_score: RefCell<Option<(String, (f64, f64))>>,
@@ -918,6 +919,19 @@ impl Ctx {
         })))
     }
 
+    /// Overlay en jeu : même lecture que la page, qui fait aussi avancer la file des stats des joueurs.
+    pub async fn live_overlay(self: &Rc<Self>) -> Res<Value> {
+        self.sv.overlay_active.set(true);
+        let r = self.read_live().await;
+        self.pump_details();
+        r
+    }
+
+    /// Partie finie ou overlay coupé : la file n'avance plus que pour la page.
+    pub fn overlay_left(&self) {
+        self.sv.overlay_active.set(false);
+    }
+
     /// Page Partie en direct quittée : sa file attend son retour.
     pub fn live_left(&self) {
         self.sv.live_viewing.set(false);
@@ -1109,7 +1123,7 @@ impl Ctx {
 
     pub fn pump_details(self: &Rc<Self>) {
         // Page quittée : la file attend son retour (voir live_left) plutôt que d'user la limite de Riot.
-        while self.sv.live_viewing.get() && self.sv.detail_running.get() < 4 {
+        while (self.sv.live_viewing.get() || self.sv.overlay_active.get()) && self.sv.detail_running.get() < 4 {
             let task = {
                 let mut tasks = self.sv.detail_tasks.borrow_mut();
                 if tasks.is_empty() {
