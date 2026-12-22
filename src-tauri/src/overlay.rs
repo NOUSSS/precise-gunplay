@@ -21,8 +21,8 @@ use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Pr
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_TAB};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST,
-    SWP_NOACTIVATE, SWP_SHOWWINDOW, SW_HIDE, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, SetWindowPos, ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
+    SW_HIDE,
 };
 
 const LABEL: &str = "overlay";
@@ -47,7 +47,6 @@ pub struct Overlay {
     data: RefCell<Option<Value>>,
     shown: Cell<bool>,
     hwnd: Cell<isize>,
-    bounds: Cell<(i32, i32, i32, i32)>,
 }
 
 impl Default for Overlay {
@@ -58,7 +57,6 @@ impl Default for Overlay {
             data: RefCell::new(None),
             shown: Cell::new(false),
             hwnd: Cell::new(0),
-            bounds: Cell::new((0, 0, 0, 0)),
         }
     }
 }
@@ -116,6 +114,13 @@ fn input_thread() {
         }
         std::thread::sleep(Duration::from_millis(30));
     }
+}
+
+/// Position et taille actuelles d'une fenêtre, en pixels.
+fn window_rect(h: HWND) -> Option<(i32, i32, i32, i32)> {
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(h, &mut r) }.ok()?;
+    Some((r.left, r.top, r.right - r.left, r.bottom - r.top))
 }
 
 /// Écran du jeu en pixels, et son échelle.
@@ -247,6 +252,8 @@ impl Ctx {
             .skip_taskbar(true)
             .always_on_top(true)
             .focused(false)
+            // Jamais activée (WS_EX_NOACTIVATE, tenu par Tauri) : le jeu garde le clavier.
+            .focusable(false)
             .visible(false)
             .inner_size(PANEL_WIDTH, 600.0)
             .background_color(tauri::window::Color(0, 0, 0, 0))
@@ -258,15 +265,9 @@ impl Ctx {
             b = b.data_directory(self.data_dir.clone());
         }
         let Ok(w) = b.build() else { return };
+        // La souris la traverse (WS_EX_TRANSPARENT et WS_EX_LAYERED, posés par Tauri).
         let _ = w.set_ignore_cursor_events(true);
         if let Ok(h) = w.hwnd() {
-            let h = HWND(h.0);
-            unsafe {
-                // Jamais activée (le jeu garde le clavier), hors de Alt+Tab, et la souris la traverse.
-                let ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
-                let add = (WS_EX_NOACTIVATE.0 | WS_EX_TOOLWINDOW.0 | WS_EX_TRANSPARENT.0 | WS_EX_LAYERED.0) as isize;
-                SetWindowLongPtrW(h, GWL_EXSTYLE, ex | add);
-            }
             self.overlay.hwnd.set(h.0 as isize);
         }
         self.overlay.shown.set(false);
@@ -301,11 +302,17 @@ impl Ctx {
             let w = (PANEL_WIDTH * scale).round() as i32;
             let x = m.right - w - (MARGIN * scale).round() as i32;
             let bounds = (x, m.top, w, m.bottom - m.top);
-            if !self.overlay.shown.get() || self.overlay.bounds.get() != bounds {
-                unsafe {
-                    let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), bounds.0, bounds.1, bounds.2, bounds.3, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            if !self.overlay.shown.get() || window_rect(hwnd) != Some(bounds) {
+                // Arrivée sur un écran d'une autre échelle : Tauri garde alors la taille logique de la fenêtre et
+                // la redimensionne pendant le premier appel. Le second remet la bande voulue.
+                for _ in 0..2 {
+                    unsafe {
+                        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), bounds.0, bounds.1, bounds.2, bounds.3, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                    }
+                    if window_rect(hwnd) == Some(bounds) {
+                        break;
+                    }
                 }
-                self.overlay.bounds.set(bounds);
                 self.overlay.shown.set(true);
             }
         } else if self.overlay.shown.replace(false) {
